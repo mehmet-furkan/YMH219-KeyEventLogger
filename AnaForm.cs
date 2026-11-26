@@ -88,6 +88,7 @@ public partial class AnaForm : Form
         lstKayitlar.Items.Add(kayit);
         lstKayitlar.TopIndex = lstKayitlar.Items.Count - 1; // en son kayda kaydır
         grpKayitlar.Text = $"Olay kayıtları ({_kaydedici.Kayitlar.Count})";
+        if (kayit.Olay == OlayTuru.KeyDown) IstatistigiGuncelle();
     }
 
     private void OlayFiltresi_CheckedChanged(object? sender, EventArgs e)
@@ -112,6 +113,20 @@ public partial class AnaForm : Form
         lblOdak.ForeColor = KayitAcikRengi;
     }
 
+    // ---------- İstatistik ----------
+
+    private void IstatistigiGuncelle()
+    {
+        lblToplam.Text = $"Toplam tuş: {_kaydedici.ToplamTusSayisi}";
+
+        lstEnSik.BeginUpdate();
+        lstEnSik.Items.Clear();
+        int sira = 1;
+        foreach (var (tus, adet) in _kaydedici.EnSikTuslar(8))
+            lstEnSik.Items.Add($"{sira++,2}. {tus,-12} {adet,4} kez");
+        lstEnSik.EndUpdate();
+    }
+
     private void DurumMesaji(string mesaj)
     {
         lblDurum.Text = $"{DateTime.Now:HH:mm:ss}  {mesaj}";
@@ -127,6 +142,7 @@ public partial class AnaForm : Form
         lstKayitlar.Items.Clear();
         txtDeneme.Clear();
         grpKayitlar.Text = "Olay kayıtları";
+        IstatistigiGuncelle();
         DurumMesaji($"{adet} kayıt temizlendi.");
         if (_kaydedici.KayitAcik) txtDeneme.Focus();
     }

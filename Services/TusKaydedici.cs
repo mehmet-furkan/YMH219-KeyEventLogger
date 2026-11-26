@@ -50,6 +50,22 @@ public class TusKaydedici
 
     public bool Izleniyor(OlayTuru tur) => _izlenenOlaylar.Contains(tur);
 
+    /// <summary>Basılan tuş sayısı (her basış bir KeyDown olayıdır).</summary>
+    public int ToplamTusSayisi => _kayitlar.Count(k => k.Olay == OlayTuru.KeyDown);
+
+    /// <summary>KeyDown kayıtlarına göre en sık basılan tuşlar, çoktan aza.</summary>
+    public List<(string Tus, int Adet)> EnSikTuslar(int adet)
+    {
+        return _kayitlar
+            .Where(k => k.Olay == OlayTuru.KeyDown)
+            .GroupBy(k => k.TusAdi)
+            .Select(g => (Tus: g.Key, Adet: g.Count()))
+            .OrderByDescending(x => x.Adet)
+            .ThenBy(x => x.Tus)
+            .Take(adet)
+            .ToList();
+    }
+
     /// <summary>
     /// Kayıt açıksa ve olay türü izleniyorsa kaydı ekler.
     /// Eklendiyse true döner.
