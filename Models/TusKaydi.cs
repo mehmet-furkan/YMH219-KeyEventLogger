@@ -34,7 +34,11 @@ public class TusKaydi
     /// <summary>KeyDown/KeyUp olayından kayıt oluşturur.</summary>
     public static TusKaydi TusOlayindan(OlayTuru olay, KeyEventArgs e)
     {
-        return new TusKaydi(DateTime.Now, olay, TusAdiniBul(e.KeyCode), DegistiriciMetni(e.Modifiers));
+        string tusAdi = TusAdiniBul(e.KeyCode);
+        // Basılan tuş zaten bir değiştiriciyse (Shift'e basmak gibi) "Shift (Shift)" yazmayalım.
+        bool tusKendisiDegistirici = tusAdi is "Ctrl" or "Shift" or "Alt";
+        string degistiriciler = tusKendisiDegistirici ? "" : DegistiriciMetni(e.Modifiers);
+        return new TusKaydi(DateTime.Now, olay, tusAdi, degistiriciler);
     }
 
     /// <summary>KeyPress olayından (üretilen karakterden) kayıt oluşturur.</summary>
@@ -47,7 +51,9 @@ public class TusKaydi
             '\b' => "Backspace",
             '\t' => "Tab",
             '\u001b' => "Esc",
-            _ when char.IsControl(e.KeyChar) => $"Ctrl-karakter (0x{(int)e.KeyChar:X2})",
+            // Ctrl+A..Ctrl+Z, 1..26 kodlu kontrol karakterlerini üretir.
+            >= '\u0001' and <= '\u001a' => $"Ctrl+{(char)('A' + e.KeyChar - 1)}",
+            _ when char.IsControl(e.KeyChar) => $"Kontrol karakteri (0x{(int)e.KeyChar:X2})",
             _ => e.KeyChar.ToString()
         };
         return new TusKaydi(DateTime.Now, OlayTuru.KeyPress, ad);
